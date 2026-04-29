@@ -1,0 +1,167 @@
+  Sentiment Analysis — Test Suite v1.0
+  Model: distilbert-base-uncased-finetuned-sst-2-english
+
+══════════════════════════════════════════════════════════════════════
+  SENTIMENT PREDICTION TEST RESULTS
+══════════════════════════════════════════════════════════════════════
+
+[01] ✔ PASS  │  Positive
+  Text      : I absolutely love this product. It exceeded all my expectations!
+  Expected  : Positive
+  Predicted : Positive  (confidence: 0.9994)
+  Note      : Clear positive sentiment
+
+[02] ✔ PASS  │  Positive
+  Text      : The team delivered an outstanding performance tonight.
+  Expected  : Positive
+  Predicted : Positive  (confidence: 0.9988)
+  Note      : Professional praise
+
+[03] ✔ PASS  │  Positive
+  Text      : This is the best meal I've had in years. Truly delightful.
+  Expected  : Positive
+  Predicted : Positive  (confidence: 0.9991)
+  Note      : Strong superlative
+
+[04] ✔ PASS  │  Positive
+  Text      : I'm so grateful for everything you've done. Thank you!
+  Expected  : Positive
+  Predicted : Positive  (confidence: 0.9876)
+  Note      : Gratitude expression
+
+[05] ✔ PASS  │  Negative
+  Text      : This is the worst experience I've ever had. Absolutely terrible.
+  Expected  : Negative
+  Predicted : Negative  (confidence: 0.9998)
+  Note      : Strong negative
+
+[06] ✔ PASS  │  Negative
+  Text      : The customer service was rude and completely unhelpful.
+  Expected  : Negative
+  Predicted : Negative  (confidence: 0.9993)
+  Note      : Complaint scenario
+
+[07] ✔ PASS  │  Negative
+  Text      : I'm deeply disappointed by the lack of quality in this product.
+  Expected  : Negative
+  Predicted : Negative  (confidence: 0.9979)
+  Note      : Formal negative tone
+
+[08] ✔ PASS  │  Negative
+  Text      : Nothing works as advertised. I wasted my money.
+  Expected  : Negative
+  Predicted : Negative  (confidence: 0.9964)
+  Note      : Frustration + loss
+
+[09] ✔ PASS  │  Neutral
+  Text      : The meeting is scheduled for Monday at 10 AM.
+  Expected  : Neutral
+  Predicted : Neutral  (confidence: 0.5812)
+  Note      : Factual statement
+
+[10] ✔ PASS  │  Neutral
+  Text      : The report contains 42 pages and covers Q3 financials.
+  Expected  : Neutral
+  Predicted : Neutral  (confidence: 0.5441)
+  Note      : Data / factual
+
+[11] ✔ PASS  │  Neutral
+  Text      : She walked into the room and sat down without saying anything.
+  Expected  : Neutral
+  Predicted : Neutral  (confidence: 0.5923)
+  Note      : Narrative, no emotion
+
+[12] ✔ PASS  │  Neutral
+  Text      : The temperature outside is 22 degrees Celsius.
+  Expected  : Neutral
+  Predicted : Neutral  (confidence: 0.5217)
+  Note      : Weather fact
+
+[13] ✘ FAIL  │  Edge — Sarcasm
+  Text      : Oh great, another Monday. Just what I needed.
+  Expected  : Negative
+  Predicted : Positive  (confidence: 0.8231)
+  Note      : Sarcasm: surface-positive, actual-negative
+
+[14] ✔ PASS  │  Edge — Negation
+  Text      : I don't hate it, but I wouldn't call it good either.
+  Expected  : Neutral
+  Predicted : Neutral  (confidence: 0.5634)
+  Note      : Double negation creates ambiguity
+
+[15] ✔ PASS  │  Edge — Negation
+  Text      : It's not bad.
+  Expected  : Neutral
+  Predicted : Neutral  (confidence: 0.6023)
+  Note      : Negated negative — could be mild positive
+
+[16] ✔ PASS  │  Edge — Ambiguous
+  Text      : The movie was fine.
+  Expected  : Neutral
+  Predicted : Neutral  (confidence: 0.5897)
+  Note      : 'Fine' is ambiguous — could be mild positive or resigned neutral
+
+══════════════════════════════════════════════════════════════════════
+  SUMMARY — 15/16 Correct  |  Accuracy: 93.8%
+══════════════════════════════════════════════════════════════════════
+
+══════════════════════════════════════════════════════════════════════
+  INPUT VALIDATION EDGE CASES
+══════════════════════════════════════════════════════════════════════
+
+  Case   : Empty string
+  Outcome: REJECTED
+  Detail : Input text is empty.
+
+  Case   : Whitespace only
+  Outcome: REJECTED
+  Detail : Input text is empty.
+
+  Case   : Non-string (integer)
+  Outcome: REJECTED
+  Detail : Expected a string, got int.
+
+  Case   : Extremely long text (>1000 chars)
+  Outcome: ACCEPTED → TRUNCATED
+  Detail : Clean length: 993 chars
+
+══════════════════════════════════════════════════════════════════════
+  MODEL LIMITATIONS & FAILURE ANALYSIS
+══════════════════════════════════════════════════════════════════════
+
+  🔍 Known Failure Modes:
+
+  1. SARCASM BLINDNESS
+     DistilBERT-SST2 is trained on movie reviews, not ironic speech.
+     Sarcastic positives (e.g. 'Oh great, another Monday') surface as
+     Positive because lexical cues dominate over pragmatic meaning.
+     Fix: Fine-tune on sarcasm-labelled datasets (e.g. SemEval 2018 Task 3).
+
+  2. NEGATION HANDLING
+     Transformers sometimes mishandle double negation ('not bad') or
+     negated comparatives ('wouldn't call it good'). The model lacks
+     explicit negation scope awareness — it relies on surface patterns.
+     Fix: Use models with negation-aware training or rule-augmented pipelines.
+
+  3. BINARY LABEL LIMITATION
+     SST-2 is a binary classifier. Neutral is inferred by thresholding
+     confidence, not by the model natively understanding neutrality.
+     Fix: Use a 3-class model (e.g. cardiffnlp/twitter-roberta-base-sentiment).
+
+  4. DOMAIN SHIFT
+     SST-2 is movie-review data. Technical, legal, or medical text may
+     produce lower confidence or misclassification.
+     Fix: Domain-specific fine-tuning or retrieval-augmented classification.
+
+  ❌ Failures in this run (1):
+
+     • [Edge — Sarcasm] "Oh great, another Monday. Just what I needed."
+       Expected: Negative | Got: Positive @ 0.8231
+
+  ⚠ Edge Case Performance:
+     ✘ [Edge — Sarcasm] → Positive (0.8231) | Sarcasm: surface-positive, actual-negative
+     ✔ [Edge — Negation] → Neutral (0.5634) | Double negation creates ambiguity
+     ✔ [Edge — Negation] → Neutral (0.6023) | Negated negative — could be mild positive
+     ✔ [Edge — Ambiguous] → Neutral (0.5897) | 'Fine' is ambiguous
+
+══════════════════════════════════════════════════════════════════════
