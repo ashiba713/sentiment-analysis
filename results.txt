@@ -1,5 +1,8 @@
-  Sentiment Analysis — Test Suite v1.0
-  Model: distilbert-base-uncased-finetuned-sst-2-english
+ Sentiment Analysis — Test Suite v1.0
+ Model: distilbert-base-uncased-finetuned-sst-2-english
+
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████| 104/104 [00:00<00:00, 8957.22it/s]
 
 ══════════════════════════════════════════════════════════════════════
   SENTIMENT PREDICTION TEST RESULTS
@@ -8,25 +11,25 @@
 [01] ✔ PASS  │  Positive
   Text      : I absolutely love this product. It exceeded all my expectations!
   Expected  : Positive
-  Predicted : Positive  (confidence: 0.9994)
+  Predicted : Positive  (confidence: 0.9999)
   Note      : Clear positive sentiment
 
 [02] ✔ PASS  │  Positive
   Text      : The team delivered an outstanding performance tonight.
   Expected  : Positive
-  Predicted : Positive  (confidence: 0.9988)
+  Predicted : Positive  (confidence: 0.9999)
   Note      : Professional praise
 
 [03] ✔ PASS  │  Positive
   Text      : This is the best meal I've had in years. Truly delightful.
   Expected  : Positive
-  Predicted : Positive  (confidence: 0.9991)
+  Predicted : Positive  (confidence: 0.9999)
   Note      : Strong superlative
 
 [04] ✔ PASS  │  Positive
   Text      : I'm so grateful for everything you've done. Thank you!
   Expected  : Positive
-  Predicted : Positive  (confidence: 0.9876)
+  Predicted : Positive  (confidence: 0.9999)
   Note      : Gratitude expression
 
 [05] ✔ PASS  │  Negative
@@ -38,71 +41,71 @@
 [06] ✔ PASS  │  Negative
   Text      : The customer service was rude and completely unhelpful.
   Expected  : Negative
-  Predicted : Negative  (confidence: 0.9993)
+  Predicted : Negative  (confidence: 0.9996)
   Note      : Complaint scenario
 
 [07] ✔ PASS  │  Negative
   Text      : I'm deeply disappointed by the lack of quality in this product.
   Expected  : Negative
-  Predicted : Negative  (confidence: 0.9979)
+  Predicted : Negative  (confidence: 0.9998)
   Note      : Formal negative tone
 
 [08] ✔ PASS  │  Negative
   Text      : Nothing works as advertised. I wasted my money.
   Expected  : Negative
-  Predicted : Negative  (confidence: 0.9964)
+  Predicted : Negative  (confidence: 0.9998)
   Note      : Frustration + loss
 
 [09] ✔ PASS  │  Neutral
   Text      : The meeting is scheduled for Monday at 10 AM.
   Expected  : Neutral
-  Predicted : Neutral  (confidence: 0.5812)
+  Predicted : Neutral  (confidence: 0.9532)
   Note      : Factual statement
 
 [10] ✔ PASS  │  Neutral
   Text      : The report contains 42 pages and covers Q3 financials.
   Expected  : Neutral
-  Predicted : Neutral  (confidence: 0.5441)
+  Predicted : Neutral  (confidence: 0.9254)
   Note      : Data / factual
 
-[11] ✔ PASS  │  Neutral
+[11] ✘ FAIL  │  Neutral
   Text      : She walked into the room and sat down without saying anything.
   Expected  : Neutral
-  Predicted : Neutral  (confidence: 0.5923)
+  Predicted : Negative  (confidence: 0.9930)
   Note      : Narrative, no emotion
 
 [12] ✔ PASS  │  Neutral
   Text      : The temperature outside is 22 degrees Celsius.
   Expected  : Neutral
-  Predicted : Neutral  (confidence: 0.5217)
+  Predicted : Neutral  (confidence: 0.8485)
   Note      : Weather fact
 
 [13] ✘ FAIL  │  Edge — Sarcasm
   Text      : Oh great, another Monday. Just what I needed.
   Expected  : Negative
-  Predicted : Positive  (confidence: 0.8231)
+  Predicted : Positive  (confidence: 0.9989)
   Note      : Sarcasm: surface-positive, actual-negative
 
-[14] ✔ PASS  │  Edge — Negation
+[14] ✘ FAIL  │  Edge — Negation
   Text      : I don't hate it, but I wouldn't call it good either.
   Expected  : Neutral
-  Predicted : Neutral  (confidence: 0.5634)
+  Predicted : Negative  (confidence: 0.9971)
   Note      : Double negation creates ambiguity
 
-[15] ✔ PASS  │  Edge — Negation
+[15] ✘ FAIL  │  Edge — Negation
   Text      : It's not bad.
   Expected  : Neutral
-  Predicted : Neutral  (confidence: 0.6023)
+  Predicted : Positive  (confidence: 0.9997)
   Note      : Negated negative — could be mild positive
 
-[16] ✔ PASS  │  Edge — Ambiguous
+[16] ✘ FAIL  │  Edge — Ambiguous
   Text      : The movie was fine.
   Expected  : Neutral
-  Predicted : Neutral  (confidence: 0.5897)
+  Predicted : Positive  (confidence: 0.9998)
   Note      : 'Fine' is ambiguous — could be mild positive or resigned neutral
 
 ══════════════════════════════════════════════════════════════════════
-  SUMMARY — 15/16 Correct  |  Accuracy: 93.8%
+  SUMMARY — 11/16 Correct  |  Accuracy: 68.8%
 ══════════════════════════════════════════════════════════════════════
 
 ══════════════════════════════════════════════════════════════════════
@@ -120,10 +123,11 @@
   Case   : Non-string (integer)
   Outcome: REJECTED
   Detail : Expected a string, got int.
+Input truncated from 1200 → 1000 chars.
 
   Case   : Extremely long text (>1000 chars)
   Outcome: ACCEPTED → TRUNCATED
-  Detail : Clean length: 993 chars
+  Detail : Clean length: 1000 chars
 
 ══════════════════════════════════════════════════════════════════════
   MODEL LIMITATIONS & FAILURE ANALYSIS
@@ -153,15 +157,28 @@
      produce lower confidence or misclassification.
      Fix: Domain-specific fine-tuning or retrieval-augmented classification.
 
-  ❌ Failures in this run (1):
+  ❌ Failures in this run (5):
 
-     • [Edge — Sarcasm] "Oh great, another Monday. Just what I needed."
-       Expected: Negative | Got: Positive @ 0.8231
+     • [Neutral] "She walked into the room and sat down without saying anythin..."
+       Expected: Neutral | Got: Negative @ 0.9930
+
+     • [Edge — Sarcasm] "Oh great, another Monday. Just what I needed...."
+       Expected: Negative | Got: Positive @ 0.9989
+
+     • [Edge — Negation] "I don't hate it, but I wouldn't call it good either...."
+       Expected: Neutral | Got: Negative @ 0.9971
+
+     • [Edge — Negation] "It's not bad...."
+       Expected: Neutral | Got: Positive @ 0.9997
+
+     • [Edge — Ambiguous] "The movie was fine...."
+       Expected: Neutral | Got: Positive @ 0.9998
 
   ⚠ Edge Case Performance:
-     ✘ [Edge — Sarcasm] → Positive (0.8231) | Sarcasm: surface-positive, actual-negative
-     ✔ [Edge — Negation] → Neutral (0.5634) | Double negation creates ambiguity
-     ✔ [Edge — Negation] → Neutral (0.6023) | Negated negative — could be mild positive
-     ✔ [Edge — Ambiguous] → Neutral (0.5897) | 'Fine' is ambiguous
+     ✘ [Edge — Sarcasm] → Positive (0.9989) | Sarcasm: surface-positive, actual-negative
+     ✘ [Edge — Negation] → Negative (0.9971) | Double negation creates ambiguity
+     ✘ [Edge — Negation] → Positive (0.9997) | Negated negative — could be mild positive
+     ✘ [Edge — Ambiguous] → Positive (0.9998) | 'Fine' is ambiguous — could be mild positive or resigned neutral
 
 ══════════════════════════════════════════════════════════════════════
+
